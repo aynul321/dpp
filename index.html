@@ -1,0 +1,1535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pandas DPP — Daily Practice Paper</title>
+<link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #faf7f2;
+  --paper: #ffffff;
+  --ink: #1a1a2e;
+  --ink-light: #4a4a6a;
+  --ink-faint: #9090b0;
+  --rule: #e8e4dc;
+  --accent: #d4380d;
+  --accent-soft: #fff2e8;
+  --accent-border: #ffbb96;
+  --green: #237804;
+  --green-soft: #f6ffed;
+  --green-border: #b7eb8f;
+  --blue: #1d4ed8;
+  --blue-soft: #eff6ff;
+  --blue-border: #bfdbfe;
+  --yellow: #d48806;
+  --yellow-soft: #fffbe6;
+  --yellow-border: #ffe58f;
+  --purple: #531dab;
+  --purple-soft: #f9f0ff;
+  --purple-border: #d3adf7;
+  --code-bg: #1e1e2e;
+  --shadow: 0 2px 20px rgba(0,0,0,0.08);
+  --shadow-hover: 0 8px 32px rgba(0,0,0,0.14);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Outfit', sans-serif;
+  font-size: 15px;
+  line-height: 1.7;
+  min-height: 100vh;
+}
+
+/* ── HEADER ── */
+.header {
+  background: var(--ink);
+  color: #fff;
+  padding: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.header-inner {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 48px 40px 36px;
+  position: relative;
+  z-index: 2;
+}
+
+.header::before {
+  content: '';
+  position: absolute;
+  top: -60px; right: -60px;
+  width: 300px; height: 300px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(212,56,13,0.3), transparent 70%);
+}
+
+.header::after {
+  content: '';
+  position: absolute;
+  bottom: -40px; left: 100px;
+  width: 200px; height: 200px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(29,78,216,0.2), transparent 70%);
+}
+
+.dpp-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 4px 14px;
+  border-radius: 2px;
+  margin-bottom: 16px;
+}
+
+.header h1 {
+  font-family: 'Clash Display', sans-serif;
+  font-size: clamp(28px, 5vw, 48px);
+  font-weight: 700;
+  letter-spacing: -1px;
+  line-height: 1.1;
+  margin-bottom: 8px;
+}
+
+.header h1 span { color: #ffa940; }
+
+.header-sub {
+  color: rgba(255,255,255,0.55);
+  font-size: 14px;
+  margin-bottom: 28px;
+  font-weight: 300;
+}
+
+.header-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.meta-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 20px;
+  padding: 6px 14px;
+  font-size: 12.5px;
+  color: rgba(255,255,255,0.8);
+}
+
+.meta-pill strong { color: #fff; }
+
+/* ── SCORE BOARD ── */
+.scoreboard {
+  background: var(--paper);
+  border-bottom: 2px solid var(--rule);
+  padding: 16px 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+}
+
+.score-left {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.score-display {
+  font-family: 'Clash Display', sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.score-display span { color: var(--accent); }
+
+.progress-track {
+  width: 200px;
+  height: 6px;
+  background: var(--rule);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(to right, var(--accent), #fa8c16);
+  border-radius: 3px;
+  transition: width 0.4s ease;
+  width: 0%;
+}
+
+.btn-submit {
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  padding: 10px 24px;
+  border-radius: 6px;
+  font-family: 'Outfit', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  letter-spacing: 0.3px;
+}
+
+.btn-submit:hover { background: #b52f09; transform: translateY(-1px); }
+
+/* ── MAIN CONTENT ── */
+.main {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 40px 40px 80px;
+}
+
+/* ── SECTION HEADER ── */
+.section-hd {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 48px 0 24px;
+}
+
+.section-badge {
+  font-family: 'Clash Display', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 5px 14px;
+  border-radius: 2px;
+  white-space: nowrap;
+}
+
+.badge-mcq    { background: var(--blue-soft); color: var(--blue); border: 1px solid var(--blue-border); }
+.badge-tf     { background: var(--green-soft); color: var(--green); border: 1px solid var(--green-border); }
+.badge-err    { background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-border); }
+.badge-out    { background: var(--purple-soft); color: var(--purple); border: 1px solid var(--purple-border); }
+.badge-qa     { background: var(--yellow-soft); color: var(--yellow); border: 1px solid var(--yellow-border); }
+
+.section-title {
+  font-family: 'Clash Display', sans-serif;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.section-rule {
+  flex: 1;
+  height: 1px;
+  background: var(--rule);
+}
+
+.section-marks {
+  font-size: 12px;
+  color: var(--ink-faint);
+  white-space: nowrap;
+}
+
+/* ── QUESTION CARD ── */
+.q-card {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  padding: 24px 28px;
+  margin-bottom: 18px;
+  box-shadow: var(--shadow);
+  transition: box-shadow 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+
+.q-card:hover { box-shadow: var(--shadow-hover); }
+
+.q-card.correct { border-color: var(--green-border); background: var(--green-soft); }
+.q-card.wrong   { border-color: var(--accent-border); background: var(--accent-soft); }
+
+.q-num-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.q-num-mcq  { background: var(--blue-soft); color: var(--blue); }
+.q-num-tf   { background: var(--green-soft); color: var(--green); }
+.q-num-err  { background: var(--accent-soft); color: var(--accent); }
+.q-num-out  { background: var(--purple-soft); color: var(--purple); }
+.q-num-qa   { background: var(--yellow-soft); color: var(--yellow); }
+
+.q-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.q-text {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink);
+  flex: 1;
+  line-height: 1.6;
+}
+
+.q-mark { font-size: 11px; color: var(--ink-faint); margin-left: auto; white-space: nowrap; padding-top: 5px; }
+
+/* ── MCQ OPTIONS ── */
+.options { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--rule);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.18s;
+  background: var(--bg);
+  font-size: 14px;
+}
+
+.option:hover { border-color: var(--blue-border); background: var(--blue-soft); }
+.option.selected { border-color: var(--blue); background: var(--blue-soft); }
+.option.correct-ans { border-color: var(--green); background: var(--green-soft); color: var(--green); font-weight: 600; }
+.option.wrong-ans   { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+
+.option-key {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--rule);
+  font-size: 11px;
+  font-weight: 700;
+  flex-shrink: 0;
+  transition: all 0.18s;
+}
+
+.option.selected .option-key { background: var(--blue); color: #fff; }
+.option.correct-ans .option-key { background: var(--green); color: #fff; }
+.option.wrong-ans .option-key   { background: var(--accent); color: #fff; }
+
+/* ── T/F TOGGLE ── */
+.tf-wrap { display: flex; gap: 12px; margin-top: 4px; }
+
+.tf-btn {
+  flex: 1;
+  padding: 12px;
+  border: 1.5px solid var(--rule);
+  border-radius: 8px;
+  background: var(--bg);
+  font-family: 'Outfit', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s;
+  text-align: center;
+}
+
+.tf-btn.true-btn:hover  { border-color: var(--green); background: var(--green-soft); color: var(--green); }
+.tf-btn.false-btn:hover { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.tf-btn.selected-true  { border-color: var(--green); background: var(--green-soft); color: var(--green); }
+.tf-btn.selected-false { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.tf-btn.correct-ans { border-color: var(--green); background: var(--green-soft); color: var(--green); }
+.tf-btn.wrong-ans   { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+
+/* ── CODE BLOCK ── */
+.code-block {
+  background: var(--code-bg);
+  border-radius: 8px;
+  overflow: hidden;
+  margin: 12px 0;
+  border: 1px solid rgba(255,255,255,0.06);
+}
+
+.code-bar {
+  background: rgba(255,255,255,0.05);
+  padding: 8px 16px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.code-dots-sm { display: flex; gap: 4px; }
+.code-dots-sm span { width: 8px; height: 8px; border-radius: 50%; }
+.code-dots-sm span:nth-child(1) { background: #ff5f57; }
+.code-dots-sm span:nth-child(2) { background: #ffbd2e; }
+.code-dots-sm span:nth-child(3) { background: #28c840; }
+
+.code-lang { font-family: 'Fira Code', monospace; font-size: 10px; color: rgba(255,255,255,0.3); margin-left: auto; }
+
+.code-block pre {
+  padding: 16px 20px;
+  overflow-x: auto;
+  margin: 0;
+}
+
+.code-block code {
+  font-family: 'Fira Code', monospace;
+  font-size: 13px;
+  line-height: 1.8;
+  color: #cdd6f4;
+}
+
+.kw  { color: #cba6f7; }
+.fn  { color: #89b4fa; }
+.st  { color: #a6e3a1; }
+.nm  { color: #fab387; }
+.cm2 { color: #585b70; font-style: italic; }
+.err-line { background: rgba(255,0,0,0.15); display: block; margin: 0 -20px; padding: 0 20px; border-left: 3px solid #f38ba8; }
+.hl  { background: rgba(255,255,100,0.08); display: block; margin: 0 -20px; padding: 0 20px; }
+
+/* ── FEEDBACK BOX ── */
+.feedback {
+  display: none;
+  margin-top: 14px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  font-size: 13.5px;
+  line-height: 1.6;
+  animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.feedback.show { display: block; }
+.feedback.correct { background: var(--green-soft); border: 1px solid var(--green-border); color: var(--green); }
+.feedback.wrong   { background: var(--accent-soft); border: 1px solid var(--accent-border); color: #7f1d1d; }
+
+.feedback strong { font-weight: 700; }
+.feedback code { font-family: 'Fira Code', monospace; font-size: 12px; background: rgba(0,0,0,0.08); padding: 1px 5px; border-radius: 3px; }
+
+/* ── ERROR FINDING ── */
+.error-instruction {
+  font-size: 13px;
+  color: var(--ink-faint);
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.error-input-wrap {
+  margin-top: 10px;
+}
+
+.error-input {
+  width: 100%;
+  background: var(--bg);
+  border: 1.5px solid var(--rule);
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-family: 'Outfit', sans-serif;
+  font-size: 14px;
+  color: var(--ink);
+  resize: vertical;
+  min-height: 70px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.error-input:focus { border-color: var(--accent-border); }
+
+.check-btn {
+  margin-top: 10px;
+  padding: 8px 20px;
+  background: var(--ink);
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  font-family: 'Outfit', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.check-btn:hover { background: #2d2d4e; }
+
+/* ── EXPECTED OUTPUT ── */
+.out-input {
+  width: 100%;
+  background: var(--code-bg);
+  border: 1.5px solid rgba(255,255,255,0.08);
+  border-radius: 8px;
+  padding: 12px 16px;
+  font-family: 'Fira Code', monospace;
+  font-size: 13px;
+  color: #cdd6f4;
+  resize: vertical;
+  min-height: 90px;
+  outline: none;
+  margin-top: 10px;
+  transition: border-color 0.2s;
+}
+
+.out-input:focus { border-color: rgba(255,255,255,0.2); }
+.out-input::placeholder { color: rgba(255,255,255,0.2); }
+
+/* ── Q&A SECTION ── */
+.qa-card {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  margin-bottom: 18px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+
+.qa-question {
+  padding: 20px 24px;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  transition: background 0.15s;
+}
+
+.qa-question:hover { background: var(--bg); }
+
+.qa-toggle {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--yellow-soft);
+  color: var(--yellow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+  margin-top: 1px;
+  transition: transform 0.3s;
+}
+
+.qa-card.open .qa-toggle { transform: rotate(90deg); background: var(--yellow); color: #fff; }
+
+.qa-answer {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.4s ease;
+  border-top: 0px solid var(--rule);
+}
+
+.qa-card.open .qa-answer {
+  max-height: 600px;
+  border-top: 1px solid var(--rule);
+}
+
+.qa-answer-inner {
+  padding: 20px 24px;
+  background: var(--yellow-soft);
+}
+
+.qa-answer-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--yellow);
+  margin-bottom: 10px;
+}
+
+.qa-answer-text {
+  font-size: 14px;
+  color: var(--ink-light);
+  line-height: 1.7;
+}
+
+.qa-answer-text code { font-family: 'Fira Code', monospace; font-size: 12px; background: rgba(0,0,0,0.06); padding: 1px 6px; border-radius: 3px; color: var(--ink); }
+
+/* ── RESULT MODAL ── */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  z-index: 500;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  backdrop-filter: blur(4px);
+}
+
+.modal-overlay.show { display: flex; }
+
+.modal {
+  background: #fff;
+  border-radius: 20px;
+  padding: 48px 40px;
+  max-width: 440px;
+  width: 100%;
+  text-align: center;
+  animation: popIn 0.4s cubic-bezier(0.34,1.56,0.64,1) both;
+}
+
+@keyframes popIn {
+  from { opacity: 0; transform: scale(0.8); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+.modal-emoji { font-size: 60px; margin-bottom: 16px; }
+
+.modal h2 {
+  font-family: 'Clash Display', sans-serif;
+  font-size: 28px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  color: var(--ink);
+}
+
+.modal-score {
+  font-size: 48px;
+  font-family: 'Clash Display', sans-serif;
+  font-weight: 700;
+  color: var(--accent);
+  margin: 12px 0;
+}
+
+.modal p { color: var(--ink-light); font-size: 14px; margin-bottom: 24px; }
+
+.modal-breakdown {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.breakdown-item {
+  padding: 12px;
+  border-radius: 10px;
+  text-align: center;
+}
+
+.breakdown-item.correct { background: var(--green-soft); }
+.breakdown-item.wrong   { background: var(--accent-soft); }
+.breakdown-item .bi-num { font-family: 'Clash Display', sans-serif; font-size: 24px; font-weight: 700; }
+.breakdown-item.correct .bi-num { color: var(--green); }
+.breakdown-item.wrong .bi-num   { color: var(--accent); }
+.breakdown-item .bi-label { font-size: 12px; color: var(--ink-faint); }
+
+.btn-retry {
+  background: var(--ink);
+  color: #fff;
+  border: none;
+  padding: 12px 32px;
+  border-radius: 8px;
+  font-family: 'Outfit', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  width: 100%;
+}
+
+.btn-retry:hover { background: var(--accent); }
+
+/* ── FOOTER ── */
+.footer {
+  text-align: center;
+  padding: 32px;
+  color: var(--ink-faint);
+  font-size: 13px;
+  border-top: 1px solid var(--rule);
+  margin-top: 40px;
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 600px) {
+  .main { padding: 24px 20px 60px; }
+  .header-inner { padding: 36px 24px 28px; }
+  .scoreboard { padding: 12px 20px; }
+  .progress-track { width: 120px; }
+  .q-card { padding: 18px 18px; }
+  .modal { padding: 32px 24px; }
+}
+
+/* ── PRINT STYLES ── */
+@media print {
+  .scoreboard, .btn-submit, .check-btn, .modal-overlay { display: none !important; }
+  .q-card { break-inside: avoid; }
+  .feedback { display: block !important; }
+}
+
+/* ── DECORATIVE LINE ── */
+.ruled-line {
+  border: none;
+  border-top: 1px dashed var(--rule);
+  margin: 32px 0;
+}
+
+.marks-chip {
+  display: inline-flex;
+  align-items: center;
+  background: var(--rule);
+  border-radius: 10px;
+  padding: 2px 8px;
+  font-size: 11px;
+  color: var(--ink-faint);
+  margin-left: 6px;
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-inner">
+    <div class="dpp-tag">🐼 Pandas DPP</div>
+    <h1>Daily Practice <span>Paper</span></h1>
+    <p class="header-sub">Data Science — Pandas Library · All Topics Covered</p>
+    <div class="header-meta">
+      <div class="meta-pill">📋 <strong>25</strong>&nbsp;Questions</div>
+      <div class="meta-pill">⏱ <strong>45</strong>&nbsp;Minutes</div>
+      <div class="meta-pill">🎯 Total Marks: <strong>40</strong></div>
+      <div class="meta-pill">📚 Topics: <strong>Series, DataFrame, GroupBy, Merge &amp; more</strong></div>
+    </div>
+  </div>
+</header>
+
+<!-- SCORE BAR -->
+<div class="scoreboard">
+  <div class="score-left">
+    <div class="score-display">Score: <span id="live-score">0</span>/17</div>
+    <div class="progress-track"><div class="progress-fill" id="prog-fill"></div></div>
+  </div>
+  <button class="btn-submit" onclick="submitAll()">Submit &amp; Check ✓</button>
+</div>
+
+<!-- MAIN -->
+<main class="main">
+
+<!-- ═══════════════════════════════════════ -->
+<!-- SECTION A — MCQ (15 Questions) -->
+<!-- ═══════════════════════════════════════ -->
+<div class="section-hd">
+  <span class="section-badge badge-mcq">Section A</span>
+  <span class="section-title">Multiple Choice Questions</span>
+  <span class="section-rule"></span>
+  <span class="section-marks">15 × 1 = 15 Marks</span>
+</div>
+
+<!-- Q1 -->
+<div class="q-card" id="qm1">
+  <div class="q-header">
+    <span class="q-num-badge q-num-mcq">1</span>
+    <span class="q-text">Which Pandas data structure is a one-dimensional labeled array?</span>
+    <span class="q-mark">1 mark</span>
+  </div>
+  <div class="options">
+    <div class="option" onclick="selectMCQ('m1','A',this)"><span class="option-key">A</span> DataFrame</div>
+    <div class="option" onclick="selectMCQ('m1','B',this)"><span class="option-key">B</span> Series</div>
+    <div class="option" onclick="selectMCQ('m1','C',this)"><span class="option-key">C</span> Panel</div>
+    <div class="option" onclick="selectMCQ('m1','D',this)"><span class="option-key">D</span> Array</div>
+  </div>
+  <div class="feedback" id="fb-m1"></div>
+</div>
+
+<!-- Q2 -->
+<div class="q-card" id="qm2">
+  <div class="q-header">
+    <span class="q-num-badge q-num-mcq">2</span>
+    <span class="q-text">What does <code style="font-family:'Fira Code',monospace;font-size:13px;background:#f0f0f8;padding:1px 6px;border-radius:3px;">df.shape</code> return for a DataFrame with 5 rows and 3 columns?</span>
+    <span class="q-mark">1 mark</span>
+  </div>
+  <div class="options">
+    <div class="option" onclick="selectMCQ('m2','A',this)"><span class="option-key">A</span> [5, 3]</div>
+    <div class="option" onclick="selectMCQ('m2','B',this)"><span class="option-key">B</span> (3, 5)</div>
+    <div class="option" onclick="selectMCQ('m2','C',this)"><span class="option-key">C</span> (5, 3)</div>
+    <div class="option" onclick="selectMCQ('m2','D',this)"><span class="option-key">D</span> 15</div>
+  </div>
+  <div class="feedback" id="fb-m2"></div>
+</div>
+
+<!-- Q3 -->
+<div class="q-card" id="qm3">
+  <div class="q-header">
+    <span class="q-num-badge q-num-mcq">3</span>
+    <span class="q-text">Which method is used to select rows and columns by <strong>label</strong> in Pandas?</span>
+    <span class="q-mark">1 mark</span>
+  </div>
+  <div class="options">
+    <div class="option" onclick="selectMCQ('m3','A',this)"><span class="option-key">A</span> df.iloc[]</div>
+    <div class="option" onclick="selectMCQ('m3','B',this)"><span class="option-key">B</span> df.at[]</div>
+    <div class="option" onclick="selectMCQ('m3','C',this)"><span class="option-key">C</span> df.loc[]</div>
+    <div class="option" onclick="selectMCQ('m3','D',this)"><span class="option-key">D</span> df.ix[]</div>
+  </div>
+  <div class="feedback" id="fb-m3"></div>
+</div>
+
+<!-- Q4 -->
+<div class="q-card" id="qm4">
+  <div class="q-header">
+    <span class="q-num-badge q-num-mcq">4</span>
+    <span class="q-text">What is the output of <code style="font-family:'Fira Code',monospace;font-size:13px;background:#f0f0f8;padding:1px 6px;border-radius:3px;">df.isnull().sum()</code>?</span>
+    <span class="q-mark">1 mark</span>
+  </div>
+  <div class="options">
+    <div class="option" onclick="selectMCQ('m4','A',this)"><span class="option-key">A</span> Total sum of all values</div>
+    <div class="option" onclick="selectMCQ('m4','B',this)"><span class="option-key">B</span> Count of missing values in each column</div>
+    <div class="option" onclick="selectMCQ('m4','C',this)"><span class="option-key">C</span> True/False for each cell</div>
+    <div class="option" onclick="selectMCQ('m4','D',this)"><span class="option-key">D</span> Total number of rows</div>
+  </div>
+  <div class="feedback" id="fb-m4"></div>
+</div>
+
+<!-- Q5 -->
+<div class="q-card" id="qm5">
+  <div class="q-header">
+    <span class="q-num-badge q-num-mcq">5</span>
+    <span class="q-text">Which method removes duplicate rows and keeps only the <strong>first</strong> occurrence?</span>
+    <span class="q-mark">1 mark</span>
+  </div>
+  <div class="options">
+    <div class="option" onclick="selectMCQ('m5','A',this)"><span class="option-key">A</span> df.remove_duplicates()</div>
+    <div class="option" onclick="selectMCQ('m5','B',this)"><span class="option-key">B</span> df.drop_duplicates(keep='first')</div>
+    <div class="option" onclick="selectMCQ('m5','C',this)"><span class="option-key">C</span> df.unique()</div>
+    <div class="option" onclick="selectMCQ('m5','D',this)"><span class="option-key">D</span> df.distinct()</div>
+  </div>
+  <div class="feedback" id="fb-m5"></div>
+</div>
+
+<!-- Q6 -->
+<div class="q-card" id="qm6">
+  <div class="q-header">
+    <span class="q-num-badge q-num-mcq">6</span>
+    <span class="q-text">In <code style="font-family:'Fira Code',monospace;font-size:13px;background:#f0f0f8;padding:1px 6px;border-radius:3px;">df.loc[1:3]</code>, how many rows are returned (assuming default integer index)?</span>
+    <span class="q-mark">1 mark</span>
+  </div>
+  <div class="options">
+    <div class="option" onclick="selectMCQ('m6','A',this)"><span class="option-key">A</span> 2 rows (index 1, 2)</div>
+    <div class="option" onclick="selectMCQ('m6','B',this)"><span class="option-key">B</span> 3 rows (index 1, 2, 3)</div>
+    <div class="option" onclick="selectMCQ('m6','C',this)"><span class="option-key">C</span> 4 rows (index 0, 1, 2, 3)</div>
+    <div class="option" onclick="selectMCQ('m6','D',this)"><span class="option-key">D</span> 1 row</div>
+  </div>
+  <div class="feedback" id="fb-m6"></div>
+</div>
+
+<!-- Q7 -->
+<div class="q-card" id="qm7">
+  <div class="q-header">
+    <span class="q-num-badge q-num-mcq">7</span>
+    <span class="q-text">Which method gives a statistical summary of numeric columns including mean, std, min, max?</span>
+    <span class="q-mark">1 mark</span>
+  </div>
+  <div class="options">
+    <div class="option" onclick="selectMCQ('m7','A',this)"><span class="option-key">A</span> df.info()</div>
+    <div class="option" onclick="selectMCQ('m7','B',this)"><span class="option-key">B</span> df.stats()</div>
+    <div class="option" onclick="selectMCQ('m7','C',this)"><span class="option-key">C</span> df.summary()</div>
+    <div class="option" onclick="selectMCQ('m7','D',this)"><span class="option-key">D</span> df.describe()</div>
+  </div>
+  <div class="feedback" id="fb-m7"></div>
+</div>
+
+<!-- Q8 -->
+<div class="q-card" id="qm8">
+  <div class="q-header">
+    <span class="q-num-badge q-num-mcq">8</span>
+    <span class="q-text">What does <code style="font-family:'Fira Code',monospace;font-size:13px;background:#f0f0f8;padding:1px 6px;border-radius:3px;">pd.merge(df1, df2, on='ID', how='left')</code> return?</span>
+    <span class="q-mark">1 mark</span>
+  </div>
+  <div class="options">
+    <div class="option" onclick="selectMCQ('m8','A',this)"><span class="option-key">A</span> Only rows present in both df1 and df2</div>
+    <div class="option" onclick="selectMCQ('m8','B',this)"><span class="option-key">B</span> All rows from df1, with matching rows from df2 (NaN if no match)</div>
+    <div class="option" onclick="selectMCQ('m8','C',this)"><span class="option-key">C</span> All rows from df2</div>
+    <div class="option" onclick="selectMCQ('m8','D',this)"><span class="option-key">D</span> All rows from both, duplicates removed</div>
+  </div>
+  <div class="feedback" id="fb-m8"></div>
+</div>
+
+<!-- Q9 -->
+<div class="q-card" id="qm9">
+  <div class="q-header">
+    <span class="q-num-badge q-num-mcq">9</span>
+    <span class="q-text">To sort a DataFrame by 'Salary' in descending order, which is correct?</span>
+    <span class="q-mark">1 mark</span>
+  </div>
+  <div class="options">
+    <div class="option" onclick="selectMCQ('m9','A',this)"><span class="option-key">A</span> df.sort('Salary', order='desc')</div>
+    <div class="option" onclick="selectMCQ('m9','B',this)"><span class="option-key">B</span> df.sort_values('Salary', ascending=True)</div>
+    <div class="option" onclick="selectMCQ('m9','C',this)"><span class="option-key">C</span> df.sort_values('Salary', ascending=False)</div>
+    <div class="option" onclick="selectMCQ('m9','D',this)"><span class="option-key">D</span> df.order_by('Salary', desc=True)</div>
+  </div>
+  <div class="feedback" id="fb-m9"></div>
+</div>
+
+<!-- Q10 -->
+<div class="q-card" id="qm10">
+  <div class="q-header">
+    <span class="q-num-badge q-num-mcq">10</span>
+    <span class="q-text">Which method converts a string column to datetime format?</span>
+    <span class="q-mark">1 mark</span>
+  </div>
+  <div class="options">
+    <div class="option" onclick="selectMCQ('m10','A',this)"><span class="option-key">A</span> df['Date'].astype('datetime')</div>
+    <div class="option" onclick="selectMCQ('m10','B',this)"><span class="option-key">B</span> pd.to_datetime(df['Date'])</div>
+    <div class="option" onclick="selectMCQ('m10','C',this)"><span class="option-key">C</span> df['Date'].to_date()</div>
+    <div class="option" onclick="selectMCQ('m10','D',this)"><span class="option-key">D</span> df['Date'].parse_date()</div>
+  </div>
+  <div class="feedback" id="fb-m10"></div>
+</div>
+
+<!-- Q11 -->
+<div class="q-card" id="qm11">
+  <div class="q-header">
+    <span class="q-num-badge q-num-mcq">11</span>
+    <span class="q-text">What does <code style="font-family:'Fira Code',monospace;font-size:13px;background:#f0f0f8;padding:1px 6px;border-radius:3px;">df['City'].value_counts(normalize=True)</code> return?</span>
+    <span class="q-mark">1 mark</span>
+  </div>
+  <div class="options">
+    <div class="option" onclick="selectMCQ('m11','A',this)"><span class="option-key">A</span> Count of each city</div>
+    <div class="option" onclick="selectMCQ('m11','B',this)"><span class="option-key">B</span> Proportion (0–1) of each city's occurrence</div>
+    <div class="option" onclick="selectMCQ('m11','C',this)"><span class="option-key">C</span> Normalized city names (Title Case)</div>
+    <div class="option" onclick="selectMCQ('m11','D',this)"><span class="option-key">D</span> Sorted unique city names</div>
+  </div>
+  <div class="feedback" id="fb-m11"></div>
+</div>
+
+<!-- Q12 -->
+<div class="q-card" id="qm12">
+  <div class="q-header">
+    <span class="q-num-badge q-num-mcq">12</span>
+    <span class="q-text">Which operator is used for AND condition when filtering a DataFrame?</span>
+    <span class="q-mark">1 mark</span>
+  </div>
+  <div class="options">
+    <div class="option" onclick="selectMCQ('m12','A',this)"><span class="option-key">A</span> and</div>
+    <div class="option" onclick="selectMCQ('m12','B',this)"><span class="option-key">B</span> &&</div>
+    <div class="option" onclick="selectMCQ('m12','C',this)"><span class="option-key">C</span> &amp;</div>
+    <div class="option" onclick="selectMCQ('m12','D',this)"><span class="option-key">D</span> +</div>
+  </div>
+  <div class="feedback" id="fb-m12"></div>
+</div>
+
+<!-- Q13 -->
+<div class="q-card" id="qm13">
+  <div class="q-header">
+    <span class="q-num-badge q-num-mcq">13</span>
+    <span class="q-text">Which method applies a function to <strong>every element</strong> of a Series?</span>
+    <span class="q-mark">1 mark</span>
+  </div>
+  <div class="options">
+    <div class="option" onclick="selectMCQ('m13','A',this)"><span class="option-key">A</span> df.apply()</div>
+    <div class="option" onclick="selectMCQ('m13','B',this)"><span class="option-key">B</span> series.map()</div>
+    <div class="option" onclick="selectMCQ('m13','C',this)"><span class="option-key">C</span> series.apply()</div>
+    <div class="option" onclick="selectMCQ('m13','D',this)"><span class="option-key">D</span> Both B and C</div>
+  </div>
+  <div class="feedback" id="fb-m13"></div>
+</div>
+
+<!-- Q14 -->
+<div class="q-card" id="qm14">
+  <div class="q-header">
+    <span class="q-num-badge q-num-mcq">14</span>
+    <span class="q-text">To drop a column named 'Age' from a DataFrame, which is correct?</span>
+    <span class="q-mark">1 mark</span>
+  </div>
+  <div class="options">
+    <div class="option" onclick="selectMCQ('m14','A',this)"><span class="option-key">A</span> df.drop('Age')</div>
+    <div class="option" onclick="selectMCQ('m14','B',this)"><span class="option-key">B</span> df.remove('Age', axis=1)</div>
+    <div class="option" onclick="selectMCQ('m14','C',this)"><span class="option-key">C</span> df.drop('Age', axis=1)</div>
+    <div class="option" onclick="selectMCQ('m14','D',this)"><span class="option-key">D</span> df.delete('Age')</div>
+  </div>
+  <div class="feedback" id="fb-m14"></div>
+</div>
+
+<!-- Q15 -->
+<div class="q-card" id="qm15">
+  <div class="q-header">
+    <span class="q-num-badge q-num-mcq">15</span>
+    <span class="q-text">What does <code style="font-family:'Fira Code',monospace;font-size:13px;background:#f0f0f8;padding:1px 6px;border-radius:3px;">pd.concat([df1, df2], ignore_index=True)</code> do?</span>
+    <span class="q-mark">1 mark</span>
+  </div>
+  <div class="options">
+    <div class="option" onclick="selectMCQ('m15','A',this)"><span class="option-key">A</span> Merges df1 and df2 on common columns</div>
+    <div class="option" onclick="selectMCQ('m15','B',this)"><span class="option-key">B</span> Stacks df1 and df2 vertically with fresh index (0, 1, 2…)</div>
+    <div class="option" onclick="selectMCQ('m15','C',this)"><span class="option-key">C</span> Joins df1 and df2 side by side</div>
+    <div class="option" onclick="selectMCQ('m15','D',this)"><span class="option-key">D</span> Removes common rows between df1 and df2</div>
+  </div>
+  <div class="feedback" id="fb-m15"></div>
+</div>
+
+
+<!-- ═══════════════════════════════════════ -->
+<!-- SECTION B — TRUE or FALSE -->
+<!-- ═══════════════════════════════════════ -->
+<div class="section-hd">
+  <span class="section-badge badge-tf">Section B</span>
+  <span class="section-title">True or False</span>
+  <span class="section-rule"></span>
+  <span class="section-marks">2 × 1 = 2 Marks</span>
+</div>
+
+<!-- TF1 -->
+<div class="q-card" id="qtf1">
+  <div class="q-header">
+    <span class="q-num-badge q-num-tf">T1</span>
+    <span class="q-text"><code style="font-family:'Fira Code',monospace;font-size:13px;background:#f0f0f8;padding:1px 6px;border-radius:3px;">df.iloc[1:3]</code> returns rows at index positions 1, 2, and 3 (inclusive).</span>
+    <span class="q-mark">1 mark</span>
+  </div>
+  <div class="tf-wrap">
+    <button class="tf-btn true-btn" onclick="selectTF('tf1','True',this)">✓ True</button>
+    <button class="tf-btn false-btn" onclick="selectTF('tf1','False',this)">✗ False</button>
+  </div>
+  <div class="feedback" id="fb-tf1"></div>
+</div>
+
+<!-- TF2 -->
+<div class="q-card" id="qtf2">
+  <div class="q-header">
+    <span class="q-num-badge q-num-tf">T2</span>
+    <span class="q-text">The <code style="font-family:'Fira Code',monospace;font-size:13px;background:#f0f0f8;padding:1px 6px;border-radius:3px;">fillna(method='ffill')</code> method fills missing values with the <strong>next</strong> valid value in the column.</span>
+    <span class="q-mark">1 mark</span>
+  </div>
+  <div class="tf-wrap">
+    <button class="tf-btn true-btn" onclick="selectTF('tf2','True',this)">✓ True</button>
+    <button class="tf-btn false-btn" onclick="selectTF('tf2','False',this)">✗ False</button>
+  </div>
+  <div class="feedback" id="fb-tf2"></div>
+</div>
+
+
+<!-- ═══════════════════════════════════════ -->
+<!-- SECTION C — ERROR FINDING -->
+<!-- ═══════════════════════════════════════ -->
+<div class="section-hd">
+  <span class="section-badge badge-err">Section C</span>
+  <span class="section-title">Find the Error</span>
+  <span class="section-rule"></span>
+  <span class="section-marks">3 × 2 = 6 Marks</span>
+</div>
+
+<!-- ERR1 -->
+<div class="q-card" id="qe1">
+  <div class="q-header">
+    <span class="q-num-badge q-num-err">E1</span>
+    <span class="q-text">Find the error in the following code and write the correct version:</span>
+    <span class="q-mark">2 marks</span>
+  </div>
+  <div class="code-block">
+    <div class="code-bar"><div class="code-dots-sm"><span></span><span></span><span></span></div><span class="code-lang">python</span></div>
+    <pre><code><span class="kw">import</span> pandas <span class="kw">as</span> pd
+
+df = pd.<span class="fn">DataFrame</span>({
+    <span class="st">'Name'</span>  : [<span class="st">'Raj'</span>, <span class="st">'Priya'</span>, <span class="st">'Amit'</span>],
+    <span class="st">'Marks'</span> : [<span class="nm">88</span>, <span class="nm">92</span>, <span class="nm">75</span>]
+})
+
+<span class="cm2"># Filter students with marks greater than 80</span>
+<span class="err-line">result = df[df['Marks'] > 80 and df['Name'] != 'Raj']</span>
+<span class="fn">print</span>(result)</code></pre>
+  </div>
+  <div class="error-instruction">💡 Type the corrected line below:</div>
+  <div class="error-input-wrap">
+    <textarea class="error-input" id="err1-input" placeholder="Write the corrected code here..."></textarea>
+    <button class="check-btn" onclick="checkError('e1')">Check Answer</button>
+  </div>
+  <div class="feedback" id="fb-e1"></div>
+</div>
+
+<!-- ERR2 -->
+<div class="q-card" id="qe2">
+  <div class="q-header">
+    <span class="q-num-badge q-num-err">E2</span>
+    <span class="q-text">Identify and fix the error in this code:</span>
+    <span class="q-mark">2 marks</span>
+  </div>
+  <div class="code-block">
+    <div class="code-bar"><div class="code-dots-sm"><span></span><span></span><span></span></div><span class="code-lang">python</span></div>
+    <pre><code>df = pd.<span class="fn">DataFrame</span>({
+    <span class="st">'Product'</span> : [<span class="st">'TV'</span>, <span class="st">'Phone'</span>, <span class="st">'Laptop'</span>],
+    <span class="st">'Price'</span>   : [<span class="nm">25000</span>, <span class="nm">15000</span>, <span class="nm">55000</span>]
+})
+
+<span class="cm2"># Drop the 'Price' column</span>
+<span class="err-line">df.drop('Price')</span>
+<span class="fn">print</span>(df)</code></pre>
+  </div>
+  <div class="error-instruction">💡 Write the corrected line:</div>
+  <div class="error-input-wrap">
+    <textarea class="error-input" id="err2-input" placeholder="Write the corrected code here..."></textarea>
+    <button class="check-btn" onclick="checkError('e2')">Check Answer</button>
+  </div>
+  <div class="feedback" id="fb-e2"></div>
+</div>
+
+<!-- ERR3 -->
+<div class="q-card" id="qe3">
+  <div class="q-header">
+    <span class="q-num-badge q-num-err">E3</span>
+    <span class="q-text">Find what is wrong and correct it:</span>
+    <span class="q-mark">2 marks</span>
+  </div>
+  <div class="code-block">
+    <div class="code-bar"><div class="code-dots-sm"><span></span><span></span><span></span></div><span class="code-lang">python</span></div>
+    <pre><code>df = pd.<span class="fn">DataFrame</span>({
+    <span class="st">'City'</span>   : [<span class="st">'Mumbai'</span>, <span class="st">'Delhi'</span>, <span class="st">'Pune'</span>],
+    <span class="st">'Sales'</span>  : [<span class="nm">50000</span>, <span class="nm">80000</span>, <span class="nm">40000</span>]
+})
+
+<span class="cm2"># Save to CSV without the index column</span>
+<span class="err-line">df.to_csv('output.csv')</span>
+<span class="fn">print</span>(<span class="st">"Saved!"</span>)</code></pre>
+  </div>
+  <div class="error-instruction">💡 What is missing and what should the correct line be?</div>
+  <div class="error-input-wrap">
+    <textarea class="error-input" id="err3-input" placeholder="Write the corrected code here..."></textarea>
+    <button class="check-btn" onclick="checkError('e3')">Check Answer</button>
+  </div>
+  <div class="feedback" id="fb-e3"></div>
+</div>
+
+
+<!-- ═══════════════════════════════════════ -->
+<!-- SECTION D — EXPECTED OUTPUT -->
+<!-- ═══════════════════════════════════════ -->
+<div class="section-hd">
+  <span class="section-badge badge-out">Section D</span>
+  <span class="section-title">Write the Expected Output</span>
+  <span class="section-rule"></span>
+  <span class="section-marks">1 × 3 = 3 Marks</span>
+</div>
+
+<!-- OUT1 -->
+<div class="q-card" id="qo1">
+  <div class="q-header">
+    <span class="q-num-badge q-num-out">O1</span>
+    <span class="q-text">What will be the output of the following code? Write exactly what prints:</span>
+    <span class="q-mark">3 marks</span>
+  </div>
+  <div class="code-block">
+    <div class="code-bar"><div class="code-dots-sm"><span></span><span></span><span></span></div><span class="code-lang">python</span></div>
+    <pre><code><span class="kw">import</span> pandas <span class="kw">as</span> pd
+
+data = {
+    <span class="st">'Dept'</span>   : [<span class="st">'IT'</span>, <span class="st">'HR'</span>, <span class="st">'IT'</span>, <span class="st">'Sales'</span>, <span class="st">'HR'</span>],
+    <span class="st">'Salary'</span> : [<span class="nm">70000</span>, <span class="nm">45000</span>, <span class="nm">80000</span>, <span class="nm">52000</span>, <span class="nm">48000</span>]
+}
+df = pd.<span class="fn">DataFrame</span>(data)
+
+result = df.<span class="fn">groupby</span>(<span class="st">'Dept'</span>)[<span class="st">'Salary'</span>].<span class="fn">mean</span>()
+<span class="fn">print</span>(result)</code></pre>
+  </div>
+  <textarea class="out-input" id="out1-input" placeholder="Type the expected output here..."></textarea>
+  <button class="check-btn" style="margin-top:10px;" onclick="checkOutput('o1')">Check Answer</button>
+  <div class="feedback" id="fb-o1"></div>
+</div>
+
+
+<!-- ═══════════════════════════════════════ -->
+<!-- SECTION E — QUESTIONS & ANSWERS -->
+<!-- ═══════════════════════════════════════ -->
+<div class="section-hd">
+  <span class="section-badge badge-qa">Section E</span>
+  <span class="section-title">Short Answer Questions</span>
+  <span class="section-rule"></span>
+  <span class="section-marks">4 × 3.5 = 14 Marks</span>
+</div>
+
+<p style="color:var(--ink-faint);font-size:13px;margin-bottom:20px;">👆 Click on each question to reveal the model answer.</p>
+
+<!-- QA1 -->
+<div class="qa-card" id="qa1">
+  <div class="qa-question" onclick="toggleQA('qa1')">
+    <div class="q-num-badge q-num-qa">Q1</div>
+    <div style="flex:1">
+      <div style="font-size:11px;color:var(--ink-faint);font-weight:600;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;">3.5 marks</div>
+      Explain the difference between <code style="font-family:'Fira Code',monospace;font-size:13px;background:#f0f0f8;padding:1px 5px;border-radius:3px;">loc[]</code> and <code style="font-family:'Fira Code',monospace;font-size:13px;background:#f0f0f8;padding:1px 5px;border-radius:3px;">iloc[]</code> in Pandas. Write one example for each using a student DataFrame.
+    </div>
+    <div class="qa-toggle">▶</div>
+  </div>
+  <div class="qa-answer">
+    <div class="qa-answer-inner">
+      <div class="qa-answer-label">✦ Model Answer</div>
+      <div class="qa-answer-text">
+        <strong>loc[] — Label-based selection</strong><br>
+        Uses the actual index labels and column names. The end point is <em>inclusive</em>.<br><br>
+        <strong>iloc[] — Integer position-based selection</strong><br>
+        Uses integer positions (0, 1, 2…). The end point is <em>exclusive</em> (like Python slicing).<br><br>
+        <strong>Key difference:</strong> <code>df.loc[1:3]</code> returns rows with labels 1, 2, and 3 (3 rows), but <code>df.iloc[1:3]</code> returns only rows at positions 1 and 2 (2 rows).<br><br>
+
+        <strong>Example:</strong><br>
+        <code>df = pd.DataFrame({'Name':['Raj','Priya','Amit'], 'Marks':[88,92,75]})</code><br><br>
+        <code># loc — by label</code><br>
+        <code>df.loc[0, 'Name']   → 'Raj'</code><br>
+        <code>df.loc[0:1]         → rows 0 and 1 (both included)</code><br><br>
+        <code># iloc — by position</code><br>
+        <code>df.iloc[0, 0]       → 'Raj' (row 0, col 0)</code><br>
+        <code>df.iloc[0:2]        → rows 0 and 1 only (pos 2 excluded)</code>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- QA2 -->
+<div class="qa-card" id="qa2">
+  <div class="qa-question" onclick="toggleQA('qa2')">
+    <div class="q-num-badge q-num-qa">Q2</div>
+    <div style="flex:1">
+      <div style="font-size:11px;color:var(--ink-faint);font-weight:600;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;">3.5 marks</div>
+      You have a sales DataFrame with columns: Product, Category, Price, Quantity. Write Pandas code to: (a) find total revenue (Price × Qty) per Category using GroupBy, and (b) find the top 3 most expensive products.
+    </div>
+    <div class="qa-toggle">▶</div>
+  </div>
+  <div class="qa-answer">
+    <div class="qa-answer-inner">
+      <div class="qa-answer-label">✦ Model Answer</div>
+      <div class="qa-answer-text">
+        <strong>Part (a) — Total Revenue per Category:</strong><br>
+        <code>df['Revenue'] = df['Price'] * df['Quantity']</code><br>
+        <code>category_revenue = df.groupby('Category')['Revenue'].sum()</code><br>
+        <code>print(category_revenue)</code><br><br>
+
+        <strong>Part (b) — Top 3 Most Expensive Products:</strong><br>
+        <code>top3 = df.nlargest(3, 'Price')</code><br>
+        <code>print(top3[['Product', 'Price']])</code><br><br>
+
+        <em>Alternative for top 3:</em><br>
+        <code>top3 = df.sort_values('Price', ascending=False).head(3)</code><br><br>
+
+        <strong>Real-life context:</strong> This is useful for e-commerce analytics to find which product categories generate the most revenue and which individual products are premium-priced.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- QA3 -->
+<div class="qa-card" id="qa3">
+  <div class="qa-question" onclick="toggleQA('qa3')">
+    <div class="q-num-badge q-num-qa">Q3</div>
+    <div style="flex:1">
+      <div style="font-size:11px;color:var(--ink-faint);font-weight:600;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;">3.5 marks</div>
+      A hospital patient DataFrame has columns: PatientID, Name, Age, BloodGroup, AdmitDate (stored as string). Several Age values are missing. Write code to: (a) convert AdmitDate to datetime, (b) fill missing Age with median age, (c) extract the admission month into a new column.
+    </div>
+    <div class="qa-toggle">▶</div>
+  </div>
+  <div class="qa-answer">
+    <div class="qa-answer-inner">
+      <div class="qa-answer-label">✦ Model Answer</div>
+      <div class="qa-answer-text">
+        <strong>Part (a) — Convert AdmitDate to datetime:</strong><br>
+        <code>df['AdmitDate'] = pd.to_datetime(df['AdmitDate'])</code><br><br>
+
+        <strong>Part (b) — Fill missing Age with median:</strong><br>
+        <code>df['Age'] = df['Age'].fillna(df['Age'].median())</code><br>
+        <em>Why median and not mean? Because age data can have outliers (very old/young patients), and median is more robust to outliers.</em><br><br>
+
+        <strong>Part (c) — Extract admission month:</strong><br>
+        <code>df['AdmitMonth'] = df['AdmitDate'].dt.month</code><br><br>
+
+        <em>Bonus — Get month name instead of number:</em><br>
+        <code>df['MonthName'] = df['AdmitDate'].dt.month_name()</code><br><br>
+
+        <strong>Verify no missing values remain:</strong><br>
+        <code>print(df['Age'].isnull().sum())  # Should print 0</code>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- QA4 -->
+<div class="qa-card" id="qa4">
+  <div class="qa-question" onclick="toggleQA('qa4')">
+    <div class="q-num-badge q-num-qa">Q4</div>
+    <div style="flex:1">
+      <div style="font-size:11px;color:var(--ink-faint);font-weight:600;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;">3.5 marks</div>
+      Explain with code: (a) What is the difference between <code style="font-family:'Fira Code',monospace;font-size:13px;background:#f0f0f8;padding:1px 5px;border-radius:3px;">groupby().agg()</code> and <code style="font-family:'Fira Code',monospace;font-size:13px;background:#f0f0f8;padding:1px 5px;border-radius:3px;">groupby().transform()</code>? (b) When would you use transform() over agg()?
+    </div>
+    <div class="qa-toggle">▶</div>
+  </div>
+  <div class="qa-answer">
+    <div class="qa-answer-inner">
+      <div class="qa-answer-label">✦ Model Answer</div>
+      <div class="qa-answer-text">
+        <strong>agg() — Reduces rows (Summary)</strong><br>
+        Returns one row per group. Original DataFrame has fewer rows after agg.<br>
+        <code>df.groupby('Dept')['Salary'].agg(['mean', 'max'])</code><br>
+        <em>Output: One row per department showing mean and max salary.</em><br><br>
+
+        <strong>transform() — Same number of rows (Column creation)</strong><br>
+        Returns same shape as original DataFrame. Each row gets its group's value.<br>
+        <code>df['Dept_Avg'] = df.groupby('Dept')['Salary'].transform('mean')</code><br>
+        <em>Output: Each employee row now has their department's average salary added.</em><br><br>
+
+        <strong>When to use transform():</strong><br>
+        • When you want to add a group-level statistic as a new column<br>
+        • When you want to compare each individual value to its group average<br>
+        • Example: <code>df['Above_Avg'] = df['Salary'] > df['Dept_Avg']</code><br>
+        — This tells you if each employee earns above their dept average.<br><br>
+
+        <strong>Key Rule:</strong><br>
+        • <code>agg()</code> → You need a summary table → fewer rows<br>
+        • <code>transform()</code> → You need a new column in same DataFrame → same rows
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- RESULT MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div class="modal-emoji" id="modal-emoji">🎉</div>
+    <h2 id="modal-title">Result</h2>
+    <div class="modal-score" id="modal-score">0/17</div>
+    <p id="modal-msg">Here's your performance breakdown:</p>
+    <div class="modal-breakdown">
+      <div class="breakdown-item correct">
+        <div class="bi-num" id="bd-correct">0</div>
+        <div class="bi-label">Correct</div>
+      </div>
+      <div class="breakdown-item wrong">
+        <div class="bi-num" id="bd-wrong">0</div>
+        <div class="bi-label">Wrong / Skipped</div>
+      </div>
+    </div>
+    <button class="btn-retry" onclick="retryAll()">↺ Retry Quiz</button>
+  </div>
+</div>
+
+</main>
+
+<footer class="footer">
+  🐼 Pandas DPP · Data Science Practice Paper · All topics from Series to Plotting
+</footer>
+
+<script>
+// ── ANSWER KEY ──────────────────────────────────────────
+const MCQ_ANSWERS = {
+  m1:  { ans: 'B', exp: '<strong>Series</strong> is the 1D labeled array. DataFrame is 2D.' },
+  m2:  { ans: 'C', exp: '<strong>(5, 3)</strong> — shape returns (rows, columns) as a tuple.' },
+  m3:  { ans: 'C', exp: '<strong>df.loc[]</strong> is label-based. df.iloc[] is integer/position-based.' },
+  m4:  { ans: 'B', exp: '<strong>Count of missing values per column</strong>. isnull() creates a boolean mask, sum() counts True values.' },
+  m5:  { ans: 'B', exp: '<strong>df.drop_duplicates(keep="first")</strong> is correct. Default keep is already "first".' },
+  m6:  { ans: 'B', exp: '<strong>3 rows (1, 2, 3)</strong>. loc[] slicing is INCLUSIVE on both ends.' },
+  m7:  { ans: 'D', exp: '<strong>df.describe()</strong> gives count, mean, std, min, 25%, 50%, 75%, max.' },
+  m8:  { ans: 'B', exp: '<strong>Left join</strong> keeps all rows from left (df1), fills NaN where df2 has no match.' },
+  m9:  { ans: 'C', exp: '<strong>sort_values("Salary", ascending=False)</strong> sorts highest to lowest.' },
+  m10: { ans: 'B', exp: '<strong>pd.to_datetime()</strong> converts strings/numbers to datetime dtype.' },
+  m11: { ans: 'B', exp: '<strong>normalize=True</strong> returns proportions (0 to 1). Multiply by 100 for %.' },
+  m12: { ans: 'C', exp: 'In Pandas filtering, use <strong>&</strong> (bitwise AND), NOT the Python keyword "and".' },
+  m13: { ans: 'D', exp: 'Both <strong>series.map()</strong> and <strong>series.apply()</strong> work on each element of a Series.' },
+  m14: { ans: 'C', exp: '<strong>df.drop("Age", axis=1)</strong> — axis=1 specifies column. Without axis=1, Pandas looks for a row.' },
+  m15: { ans: 'B', exp: '<strong>pd.concat</strong> stacks DataFrames. ignore_index=True resets index to 0, 1, 2…' },
+};
+
+const TF_ANSWERS = {
+  tf1: { ans: 'False', exp: '<strong>False.</strong> iloc[1:3] returns rows at positions 1 and 2 only (end is EXCLUSIVE, like Python slicing). Only loc[] is inclusive.' },
+  tf2: { ans: 'False', exp: '<strong>False.</strong> "ffill" = forward fill = uses the PREVIOUS valid value. "bfill" uses the next value.' },
+};
+
+const ERROR_ANSWERS = {
+  e1: {
+    hint: 'The error is using Python keyword <code>and</code> instead of <code>&</code> (bitwise AND). Also, each condition must be in parentheses.',
+    correct: `result = df[(df['Marks'] > 80) & (df['Name'] != 'Raj')]`,
+    keywords: ['&', '(df[', "df['Marks']", "df['Name']"]
+  },
+  e2: {
+    hint: 'Missing <code>axis=1</code>. Without it, Pandas tries to drop a row named "Price", not a column.',
+    correct: `df.drop('Price', axis=1)`,
+    keywords: ['axis=1', 'axis = 1']
+  },
+  e3: {
+    hint: 'Missing <code>index=False</code>. Without it, Pandas adds an extra unnamed index column to the CSV file.',
+    correct: `df.to_csv('output.csv', index=False)`,
+    keywords: ['index=False', 'index = False']
+  },
+};
+
+const OUTPUT_ANSWERS = {
+  o1: {
+    correct: `Dept
+HR       46500.0
+IT       75000.0
+Sales    52000.0
+Name: Salary, dtype: float64`,
+    exp: `HR average = (45000+48000)/2 = 46500. IT average = (70000+80000)/2 = 75000. Sales = 52000 (only 1). Results are sorted alphabetically by Dept name.`,
+    keywords: ['HR', '46500', 'IT', '75000', 'Sales', '52000']
+  }
+};
+
+// ── STATE ──────────────────────────────────────────────
+let userAnswers = {};
+let score = 0;
+let answered = 0;
+const TOTAL = 17; // 15 MCQ + 2 TF
+
+// ── MCQ LOGIC ──────────────────────────────────────────
+function selectMCQ(id, choice, el) {
+  if (userAnswers[id]) return; // already answered
+  userAnswers[id] = choice;
+  const opts = el.parentElement.querySelectorAll('.option');
+  opts.forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  answered++;
+  updateProgress();
+}
+
+// ── TF LOGIC ──────────────────────────────────────────
+function selectTF(id, choice, el) {
+  if (userAnswers[id]) return;
+  userAnswers[id] = choice;
+  const btns = el.parentElement.querySelectorAll('.tf-btn');
+  btns.forEach(b => b.classList.remove('selected-true', 'selected-false'));
+  el.classList.add(choice === 'True' ? 'selected-true' : 'selected-false');
+  answered++;
+  updateProgress();
+}
+
+// ── ERROR CHECK ──────────────────────────────────────
+function checkError(id) {
+  const val = document.getElementById('err' + id.slice(1) + '-input').value.trim();
+  const ans = ERROR_ANSWERS[id];
+  const fb  = document.getElementById('fb-' + id);
+  const matched = ans.keywords.some(k => val.toLowerCase().includes(k.toLowerCase()));
+  fb.innerHTML = matched
+    ? `✅ <strong>Correct! Error Fixed.</strong> ${ans.hint}<br><br><strong>Correct code:</strong> <code>${ans.correct}</code>`
+    : `❌ <strong>Not quite.</strong> ${ans.hint}<br><br><strong>Correct code:</strong> <code>${ans.correct}</code>`;
+  fb.className = 'feedback show ' + (matched ? 'correct' : 'wrong');
+}
+
+// ── OUTPUT CHECK ──────────────────────────────────────
+function checkOutput(id) {
+  const val = document.getElementById('out' + id.slice(1) + '-input').value.trim();
+  const ans = OUTPUT_ANSWERS[id];
+  const fb  = document.getElementById('fb-' + id);
+  const matched = ans.keywords.filter(k => val.includes(k)).length >= 4;
+  fb.innerHTML = matched
+    ? `✅ <strong>Excellent!</strong> ${ans.exp}<br><br><strong>Full output:</strong><br><pre style="font-family:'Fira Code',monospace;font-size:12px;background:#f0f9f0;border:1px solid #b7eb8f;border-radius:6px;padding:10px;margin-top:8px;color:#237804;">${ans.correct}</pre>`
+    : `❌ <strong>Not fully correct.</strong> ${ans.exp}<br><br><strong>Expected output:</strong><br><pre style="font-family:'Fira Code',monospace;font-size:12px;background:#fff2e8;border:1px solid #ffbb96;border-radius:6px;padding:10px;margin-top:8px;color:#7f1d1d;">${ans.correct}</pre>`;
+  fb.className = 'feedback show ' + (matched ? 'correct' : 'wrong');
+}
+
+// ── SUBMIT ALL ──────────────────────────────────────
+function submitAll() {
+  let correct = 0;
+  let wrong = 0;
+
+  // Grade MCQs
+  Object.entries(MCQ_ANSWERS).forEach(([id, data]) => {
+    const qCard = document.getElementById('q' + id);
+    const fb    = document.getElementById('fb-' + id);
+    const opts  = qCard.querySelectorAll('.option');
+    const userAns = userAnswers[id];
+
+    opts.forEach(opt => {
+      const key = opt.querySelector('.option-key').textContent.trim();
+      if (key === data.ans) opt.classList.add('correct-ans');
+      else if (key === userAns && userAns !== data.ans) opt.classList.add('wrong-ans');
+      opt.style.pointerEvents = 'none';
+    });
+
+    if (userAns === data.ans) {
+      correct++;
+      fb.innerHTML = `✅ <strong>Correct!</strong> ${data.exp}`;
+      fb.className = 'feedback show correct';
+    } else {
+      wrong++;
+      fb.innerHTML = `❌ <strong>${userAns ? 'Wrong.' : 'Not answered.'}</strong> Correct answer: <strong>${data.ans}</strong>. ${data.exp}`;
+      fb.className = 'feedback show wrong';
+    }
+  });
+
+  // Grade T/F
+  Object.entries(TF_ANSWERS).forEach(([id, data]) => {
+    const qCard = document.getElementById('q' + id);
+    const fb    = document.getElementById('fb-' + id);
+    const btns  = qCard.querySelectorAll('.tf-btn');
+    const userAns = userAnswers[id];
+
+    btns.forEach(b => { b.style.pointerEvents = 'none'; });
+
+    if (userAns === data.ans) {
+      correct++;
+      fb.innerHTML = `✅ <strong>Correct!</strong> ${data.exp}`;
+      fb.className = 'feedback show correct';
+    } else {
+      wrong++;
+      fb.innerHTML = `❌ <strong>${userAns ? 'Wrong.' : 'Not answered.'}</strong> ${data.exp}`;
+      fb.className = 'feedback show wrong';
+    }
+  });
+
+  score = correct;
+  updateProgress();
+
+  // Modal
+  const pct = Math.round((correct / TOTAL) * 100);
+  document.getElementById('modal-score').textContent = correct + '/' + TOTAL;
+  document.getElementById('bd-correct').textContent  = correct;
+  document.getElementById('bd-wrong').textContent    = wrong;
+  document.getElementById('live-score').textContent  = correct;
+
+  let emoji, title, msg;
+  if (pct >= 90) { emoji='🏆'; title='Outstanding!'; msg=`${pct}% — You're a Pandas master!`; }
+  else if (pct >= 75) { emoji='🎉'; title='Great Job!'; msg=`${pct}% — Strong understanding of Pandas!`; }
+  else if (pct >= 60) { emoji='👍'; title='Good Effort!'; msg=`${pct}% — Review the topics you missed.`; }
+  else if (pct >= 40) { emoji='📚'; title='Keep Practicing!'; msg=`${pct}% — Revisit the Pandas notes and try again.`; }
+  else { emoji='💪'; title='Don\'t Give Up!'; msg=`${pct}% — Go through the notes once more carefully.`; }
+
+  document.getElementById('modal-emoji').textContent = emoji;
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-msg').textContent   = msg;
+  document.getElementById('modal').classList.add('show');
+}
+
+function retryAll() {
+  location.reload();
+}
+
+document.getElementById('modal').addEventListener('click', function(e) {
+  if (e.target === this) this.classList.remove('show');
+});
+
+// ── Q&A TOGGLE ──────────────────────────────────────
+function toggleQA(id) {
+  const card = document.getElementById(id);
+  card.classList.toggle('open');
+}
+
+// ── PROGRESS ──────────────────────────────────────
+function updateProgress() {
+  const pct = (answered / TOTAL) * 100;
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('live-score').textContent = score;
+}
+</script>
+</body>
+</html>
